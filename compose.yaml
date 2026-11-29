@@ -1,0 +1,26 @@
+# Thư mục/repo tên minishop, nhưng tên COMPOSE giữ "minishop60": nếu máy đã từng chạy dự án gốc (compose "minishop"),
+# trùng tên sẽ dùng chung container và volume pgdata → migration đè lên database cũ.
+name: minishop-demo
+
+services:
+  postgres:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_DB: minishop
+      POSTGRES_USER: minishop
+      POSTGRES_PASSWORD: minishop_dev_only
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U minishop -d minishop"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7.2.17-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+
+volumes:
+  pgdata:

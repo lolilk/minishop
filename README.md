@@ -55,11 +55,46 @@ sequenceDiagram
   API-->>SPA: 201 Created, Location /api/v1/orders/mine/{id}
   SPA->>K: Toast mã đơn, chuyển tới /orders/{orderId}
 ```
+
+## Cấu trúc thư mục
+
+```text
+backend/
+  src/MiniShop.Domain/          # Entity, Value Object
+  src/MiniShop.Application/     # Command/Query + handler, validator, interface (Abstractions/)
+  src/MiniShop.Infrastructure/  # EF Core + migration/seed, Identity/JWT, Redis cart, HybridCache, lưu file
+  src/MiniShop.Api/             # Minimal API (Endpoints/), middleware, bảo mật, health
+  tests/                        # MiniShop.Domain.Tests, MiniShop.Api.IntegrationTests
+  Dockerfile                    # multi-stage sdk → aspnet, user non-root
+frontend/
+  src/app/                      # router, layout, provider
+  src/features/                 # catalog, cart, orders, auth, admin
+  src/shared/                   # api (client orval sinh), auth, components, lib
+  nginx/, Dockerfile            # nginx-unprivileged: SPA + proxy /api
+scripts/                        # dotnet.sh, compose-smoke.sh, licenses/
+compose.yaml, compose.dev.yaml  # stack đầy đủ / cổng dev cho postgres+redis
+docs/                           # api doc
+```
+
 ## Chạy nhanh (thiết bị cần có sẵn Docker)
 
 ```bash
 docker compose up --build -d        # api + web + postgres + redis;
 ```
+
+### URL
+
+| URL | Nội dung |
+|---|---|
+| <http://localhost:8080> | Cửa hàng (SPA); khu quản trị ở `/admin` (chỉ Admin) |
+
+### Tài khoản demo
+| Email | Role | Mật khẩu mặc định (dev)
+|---|---|---|
+| `admin@minishop.local` | Admin | `Admin@123456`
+| `customer@minishop.local` | Customer | `Customer@123456`
+
+
 
 
 
