@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Domain: KHÔNG tham chiếu project hay PackageReference nào (kiểm bởi architecture test). -->
+
+  <ItemGroup>
+    <!-- Test domain được dựng OrderLine trực tiếp (constructor internal). -->
+    <InternalsVisibleTo Include="MiniShop.Domain.Tests" />
+  </ItemGroup>
+
+</Project>

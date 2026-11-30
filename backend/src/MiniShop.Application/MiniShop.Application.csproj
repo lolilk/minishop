@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\MiniShop.Domain\MiniShop.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- IServiceCollection trong AddApplication(). -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <!-- ILogger<T> cho LoggingBehavior. -->
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <!-- CQRS: ICommand/IQuery, handler, IPipelineBehavior. Source generator nằm ở Api. -->
+    <PackageReference Include="Mediator.Abstractions" />
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+  </ItemGroup>
+
+</Project>

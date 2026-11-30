@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\MiniShop.Application\MiniShop.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
+    <!-- Xác thực JWT Bearer + phát token (Microsoft.IdentityModel.JsonWebTokens đi kèm). -->
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <!-- Mapperly: sinh projection IQueryable entity → DTO lúc build (attribute chỉ dùng compile time, không đi theo runtime). -->
+    <PackageReference Include="Riok.Mapperly" ExcludeAssets="runtime" PrivateAssets="all" />
+    <!-- HybridCache (L1 bộ nhớ + L2 Redis) cho catalog public (T3.2). -->
+    <PackageReference Include="Microsoft.Extensions.Caching.Hybrid" />
+    <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" />
+    <PackageReference Include="StackExchange.Redis" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Integration test dùng trực tiếp implementation internal (repository, file storage). -->
+    <InternalsVisibleTo Include="MiniShop.Api.IntegrationTests" />
+  </ItemGroup>
+
+</Project>
