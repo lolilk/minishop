@@ -1,0 +1,25 @@
+# MiniShop — bổ sung cho DEV: mở cổng loopback của postgres/redis cho công cụ chạy trên máy
+# (API qua scripts/dotnet.sh → host.docker.internal:5432/6379/1025 trong appsettings.Development.json, psql, redis-cli).
+#
+#   docker compose -f compose.yaml -f compose.dev.yaml up -d postgres redis
+#   (thêm `mailpit` vào cuối lệnh chỉ khi bật Registration:RequireEmailVerification)
+#
+# Không nằm trong compose.yaml để `docker compose up` (người chấm/demo) không hỏng "port is already allocated"
+# khi máy đã có Postgres/Redis. Không đặt tên compose.override.yaml: tên đó nằm trong .gitignore (override cá nhân).
+# Chỉ bind 127.0.0.1 → máy khác trong LAN không vào được. Đổi POSTGRES_PORT/REDIS_PORT nếu cổng đã bị chiếm
+# (khi đó API dev cần ConnectionStrings__Postgres / ConnectionStrings__Redis trỏ đúng cổng mới).
+# Integration test (Testcontainers) KHÔNG cần file này: test tự tạo container Postgres/Redis riêng.
+
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+
+  redis:
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+
+  mailpit:
+    ports:
+      # SMTP cho API dev khi bật xác thực email (UI 8025 đã mở ở compose.yaml).
+      - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"
