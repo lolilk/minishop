@@ -1,0 +1,103 @@
+{
+  "$comment": "Chính sách giấy phép cho scripts/licenses/license-report.mjs (T6.6, sửa sau cổng G6; luật ở policy.mjs). allowed: SPDX được dùng tự do. denied: luôn làm CI đỏ, exception KHÔNG vượt được. deniedPackages: package bị cấm theo tên (đuôi * = tiền tố) + dải version, bất kể giấy phép khai báo. exceptions: package đã được người duyệt đọc giấy phép bằng tay (metadata thiếu/không chuẩn, hoặc giấy phép không phải OSS nhưng chỉ dùng lúc dev). Mỗi exception PHẢI có reason và version (bản cụ thể như \"3.0.2\" hoặc dải \">=3.0.0 <4.0.0\"); bản đang dùng lệch version → unreviewed: đọc lại giấy phép rồi nâng version. Package NuGet dùng `license type=file` cần thêm licenseFileSha256 (sha256 của file LICENSE trong package); file đổi → unreviewed. devOnly=true nghĩa là package đó xuất hiện ở phụ thuộc production thì vẫn đỏ.",
+  "allowed": [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "0BSD",
+    "ISC",
+    "BlueOak-1.0.0",
+    "CC0-1.0",
+    "CC-BY-4.0",
+    "Unlicense",
+    "Python-2.0",
+    "MPL-2.0",
+    "PostgreSQL",
+    "Zlib"
+  ],
+  "denied": [
+    "SSPL-1.0",
+    "BUSL-1.1",
+    "RSALv2",
+    "Elastic-2.0",
+    "Commons-Clause",
+    "AGPL-3.0",
+    "AGPL-3.0-only",
+    "AGPL-3.0-or-later",
+    "UNLICENSED"
+  ],
+  "deniedPackages": [
+    {
+      "ecosystem": "nuget",
+      "name": "Swashbuckle.*",
+      "version": "*",
+      "reason": "Không dùng: OpenAPI bằng Microsoft.AspNetCore.OpenApi + Scalar (skill dotnet-clean-architecture)."
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "Duende.*",
+      "version": "*",
+      "reason": "Giấy phép thương mại (Duende IdentityServer/BFF)."
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "MediatR*",
+      "version": "*",
+      "reason": "Cấm mọi bản (skill dotnet-clean-architecture §8: MediatR*); từ 13.0 là giấy phép thương mại (Lucky Penny). Dùng Mediator (MIT)."
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "AutoMapper*",
+      "version": "*",
+      "reason": "Cấm mọi bản (skill §8: AutoMapper*); từ 15.0 là giấy phép thương mại (Lucky Penny). Map bằng tay."
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "FluentAssertions",
+      "version": ">=8.0.0",
+      "reason": "Từ 8.0 đổi sang giấy phép thương mại (Xceed); dùng Shouldly/Assert."
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "SixLabors.ImageSharp",
+      "version": "*",
+      "reason": "Six Labors Split License (thương mại khi doanh thu vượt ngưỡng); bị cấm trong skill."
+    }
+  ],
+  "exceptions": [
+    {
+      "ecosystem": "nuget",
+      "name": "Mediator.Abstractions",
+      "version": "3.0.2",
+      "license": "MIT",
+      "licenseFileSha256": "6d1ad739d015b2039037ee89cac681cb49e86ccae9ef24117f01a262900e495b",
+      "reason": "nuspec dùng `license type=file`; file LICENSE trong package là MIT (github.com/martinothamar/Mediator)."
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "Mediator.SourceGenerator",
+      "version": "3.0.2",
+      "license": "MIT",
+      "licenseFileSha256": "6d1ad739d015b2039037ee89cac681cb49e86ccae9ef24117f01a262900e495b",
+      "reason": "nuspec dùng `license type=file`; file LICENSE trong package là MIT (github.com/martinothamar/Mediator)."
+    },
+    {
+      "ecosystem": "nuget",
+      "name": "NetArchTest.Rules",
+      "version": "1.3.2",
+      "license": "MIT",
+      "devOnly": true,
+      "reason": "nuspec không khai báo giấy phép; repo github.com/BenMorris/NetArchTest là MIT. Chỉ dùng trong project test."
+    },
+    {
+      "ecosystem": "npm",
+      "name": "sentry",
+      "version": "0.50.0",
+      "license": "FSL-1.1-Apache-2.0",
+      "devOnly": true,
+      "reason": "Phụ thuộc bắc cầu của lighthouse (devDependency, đo hiệu năng T6.3), không nằm trong bundle/image. FSL cho phép dùng nội bộ không cạnh tranh; tự thành Apache-2.0 sau 2 năm."
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+# Dependabot cho MiniShop: kiểm tra hằng tuần, gom minor/patch thành 1 PR mỗi hệ sinh thái,
+# major tách PR riêng (phải đọc changelog và GIẤY PHÉP trước khi merge — vd. FluentAssertions 8).
+# Mọi PR của Dependabot vẫn phải qua CI (`backend`, `frontend`).
+version: 2
+
+updates:
+  # .NET — Central Package Management (backend/Directory.Packages.props)
+  - package-ecosystem: nuget
+    directory: /backend
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Ho_Chi_Minh
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      nuget-minor-patch:
+        update-types: [minor, patch]
+    # Dự án ghim .NET 10: bản major mới (vd. 11.0.0) chỉ hỗ trợ net11.0 và sẽ fail restore (NU1202).
+    # Bỏ qua cho tới khi có ADR quyết định nâng .NET.
+    ignore:
+      - dependency-name: "Microsoft.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Npgsql*"
+        update-types: ["version-update:semver-major"]
+
+  # Frontend — frontend/package.json + package-lock.json
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Ho_Chi_Minh
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+
+  # GitHub Actions — .github/workflows/*.yml (cập nhật cả SHA ghim lẫn comment version)
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Ho_Chi_Minh
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "ci"
+    groups:
+      actions-minor-patch:
+        update-types: [minor, patch]
+
+  # Image trong compose.yaml (postgres, redis). Ecosystem `docker-compose` được Dependabot hỗ trợ
+  # (Compose v2/v3). Redis cố ý ghim dòng 7.2.x (giấy phép BSD) nên bỏ qua minor/major của redis.
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Ho_Chi_Minh
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(deps)"
+    ignore:
+      - dependency-name: redis
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+    groups:
+      compose-minor-patch:
+        update-types: [minor, patch]
+
+  # Base image trong backend/Dockerfile (dotnet sdk + aspnet) và frontend/Dockerfile (node + nginx-unprivileged).
+  # SDK/runtime .NET đi cặp (global.json 10.0.404 ↔ aspnet 10.0.15) → PR gom chung để nâng cùng lúc.
+  # Bỏ qua major (.NET 11, Node 24, ...): nâng major phải có ADR và sửa global.json / CI đồng bộ.
+  - package-ecosystem: docker
+    directory: /backend
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Ho_Chi_Minh
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(deps)"
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      backend-images:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /frontend
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Ho_Chi_Minh
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(deps)"
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    # PR nâng node:22.x.y → sửa node-version trong ci.yml (setup-node) cho khớp, Dependabot không tự sửa.
+    groups:
+      frontend-images:
+        patterns: ["*"]
