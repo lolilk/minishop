@@ -37,7 +37,7 @@
   <!-- Api -->
   <ItemGroup>
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
-    <PackageVersion Include="Scalar.AspNetCore" Version="2.21.0" />
+    <PackageVersion Include="Scalar.AspNetCore" Version="3.3.0" />
     <PackageVersion Include="Serilog.AspNetCore" Version="10.0.0" />
     <!-- Sink Seq (N5, tuỳ chọn): chỉ bật khi có Seq:ServerUrl. Apache-2.0, thuộc mục "Serilog.AspNetCore (+ sinks)". -->
     <PackageVersion Include="Serilog.Sinks.Seq" Version="9.1.0" />
