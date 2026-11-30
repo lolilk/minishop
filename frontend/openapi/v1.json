@@ -1,0 +1,3934 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "MiniShop API",
+    "version": "v1"
+  },
+  "paths": {
+    "/api/v1/auth/register": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Đăng ký tài khoản khách: 201 khi tạo ngay; 202 khi bật xác thực email (đã gửi mã OTP, chưa tạo tài khoản)",
+        "operationId": "Register",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthUserResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrationPendingResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/register/verify": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Đăng ký bước 2: nhập đúng mã OTP thì tạo tài khoản khách (role Customer)",
+        "operationId": "VerifyRegistration",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyRegistrationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthUserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/register/resend": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Gửi lại mã OTP cho đăng ký đang chờ (sau thời gian chờ)",
+        "operationId": "ResendRegistrationCode",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResendRegistrationCodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrationPendingResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Đăng nhập: access token trong body, refresh token trong cookie HttpOnly",
+        "operationId": "Login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokenResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Làm mới phiên bằng cookie refresh token: xoay vòng refresh token, phát access token mới",
+        "operationId": "Refresh",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokenResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Đăng xuất: thu hồi refresh token của phiên và xoá cookie (idempotent)",
+        "operationId": "Logout",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/products": {
+      "get": {
+        "tags": ["Catalog"],
+        "summary": "Danh sách sản phẩm đang bán: phân trang, lọc danh mục, tìm theo tên, sắp xếp",
+        "description": "sort: newest (mặc định) | price_asc | price_desc | name_asc. pageSize 1–50 (mặc định 12). search: chuỗi con của tên, không phân biệt hoa thường, tối đa 100 ký tự.",
+        "operationId": "ListProducts",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 12
+            }
+          },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfProductSummaryDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/products/{id}": {
+      "get": {
+        "tags": ["Catalog"],
+        "summary": "Chi tiết sản phẩm đang bán (ẩn hoặc đã xoá → 404)",
+        "operationId": "GetProduct",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductDetailDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/categories": {
+      "get": {
+        "tags": ["Catalog"],
+        "summary": "Danh sách danh mục, sắp theo tên",
+        "operationId": "ListCategories",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CategoryDto"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cart": {
+      "get": {
+        "tags": ["Cart"],
+        "summary": "Giỏ hàng hiện tại: tên/giá/ảnh hiện hành; dòng có sản phẩm đã ẩn hoặc xoá có unavailable = true",
+        "operationId": "GetCart",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Cart"],
+        "summary": "Xoá cả giỏ (idempotent)",
+        "operationId": "ClearCart",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cart/items": {
+      "post": {
+        "tags": ["Cart"],
+        "summary": "Thêm sản phẩm vào giỏ (cộng dồn số lượng). Trả giỏ mới",
+        "description": "quantity 1–99 (mặc định 1). Sản phẩm không có / đang ẩn / đã xoá → 404. Tổng một dòng vượt 99 → 409 cart.quantity_limit; giỏ đã đủ 50 sản phẩm khác nhau → 409 cart.line_limit.",
+        "operationId": "AddCartItem",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddCartItemRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cart/items/{productId}": {
+      "put": {
+        "tags": ["Cart"],
+        "summary": "Đặt số lượng cho một dòng đã có trong giỏ. Trả giỏ mới",
+        "description": "quantity 1–99. Dòng không có trong giỏ → 404.",
+        "operationId": "UpdateCartItem",
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCartItemRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Cart"],
+        "summary": "Bỏ một dòng khỏi giỏ (idempotent). Trả giỏ mới",
+        "operationId": "RemoveCartItem",
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders": {
+      "post": {
+        "tags": ["Orders"],
+        "summary": "Đặt hàng (COD) từ giỏ hiện tại; giá chốt theo giá lúc đặt. Thành công thì giỏ được xoá",
+        "description": "400: errors.name/phone/address, hoặc giỏ trống (code order.empty_cart). 409: giỏ có sản phẩm đã ẩn/xoá (order.product_unavailable, giỏ giữ nguyên), hoặc đang có lần đặt khác chạy (order.checkout_in_progress). 503: giỏ (Redis) tạm không khả dụng.",
+        "operationId": "PlaceOrder",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceOrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceOrderResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/mine": {
+      "get": {
+        "tags": ["Orders"],
+        "summary": "Lịch sử đơn của tôi, mới nhất trước, phân trang",
+        "description": "pageSize 1–50 (mặc định 10).",
+        "operationId": "ListMyOrders",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfMyOrderSummaryDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/mine/{id}": {
+      "get": {
+        "tags": ["Orders"],
+        "summary": "Chi tiết đơn của tôi; tên và giá là giá lúc đặt. Không có hoặc của người khác → 404",
+        "operationId": "GetMyOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyOrderDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/mine/{id}/cancel": {
+      "post": {
+        "tags": ["Orders"],
+        "summary": "Huỷ đơn của tôi (chỉ khi trạng thái New). Trả chi tiết đơn sau khi huỷ",
+        "description": "404: không có hoặc không phải đơn của bạn. 409: đơn không còn New (code order.invalid_transition) hoặc vừa bị thay đổi song song (code concurrency_conflict).",
+        "operationId": "CancelMyOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyOrderDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/ping": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Kiểm tra access token hiện tại có quyền Admin (204), dùng khi vào khu quản trị",
+        "operationId": "AdminPing",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/categories": {
+      "get": {
+        "tags": ["AdminCategories"],
+        "summary": "Danh sách danh mục (admin): phân trang, sắp theo tên, kèm số sản phẩm",
+        "description": "pageSize 1–100 (mặc định 20).",
+        "operationId": "ListAdminCategories",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfAdminCategoryDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["AdminCategories"],
+        "summary": "Tạo danh mục (201 + Location)",
+        "operationId": "CreateCategory",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCategoryDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/categories/{id}": {
+      "get": {
+        "tags": ["AdminCategories"],
+        "summary": "Chi tiết một danh mục (admin)",
+        "operationId": "GetAdminCategory",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCategoryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["AdminCategories"],
+        "summary": "Đổi tên danh mục",
+        "operationId": "UpdateCategory",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCategoryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["AdminCategories"],
+        "summary": "Xoá danh mục; còn sản phẩm (kể cả sản phẩm đã xoá) → 409 category.has_products",
+        "operationId": "DeleteCategory",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/products": {
+      "get": {
+        "tags": ["AdminProducts"],
+        "summary": "Danh sách sản phẩm (admin): gồm cả sản phẩm đang ẩn, phân trang, mới nhất trước",
+        "description": "pageSize 1–100 (mặc định 20). Sản phẩm đã xoá không xuất hiện.",
+        "operationId": "ListAdminProducts",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfAdminProductDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["AdminProducts"],
+        "summary": "Tạo sản phẩm (201 + Location)",
+        "operationId": "CreateProduct",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/products/{id}": {
+      "get": {
+        "tags": ["AdminProducts"],
+        "summary": "Chi tiết một sản phẩm (admin), kèm version để sửa",
+        "operationId": "GetAdminProduct",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["AdminProducts"],
+        "summary": "Sửa sản phẩm; version cũ → 409 concurrency_conflict. Trả bản mới (version mới)",
+        "operationId": "UpdateProduct",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProductRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["AdminProducts"],
+        "summary": "Xoá (mềm) sản phẩm: biến mất khỏi trang khách và khu quản trị; đơn cũ không đổi",
+        "operationId": "DeleteProduct",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/products/{id}/visibility": {
+      "post": {
+        "tags": ["AdminProducts"],
+        "summary": "Ẩn/hiện sản phẩm ở trang khách (có hiệu lực ngay)",
+        "operationId": "SetProductVisibility",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetProductVisibilityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/products/{id}/image": {
+      "post": {
+        "tags": ["AdminProducts"],
+        "summary": "Tải lên/thay ảnh sản phẩm (multipart, field \"file\"): JPEG/PNG/WebP, tối đa 2 MB",
+        "description": "Định dạng xác định bằng nội dung file (magic bytes), không theo tên hay Content-Type. Ảnh được phục vụ tĩnh tại imageUrl trả về.",
+        "operationId": "UploadProductImage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/orders": {
+      "get": {
+        "tags": ["AdminOrders"],
+        "summary": "Danh sách đơn (admin): lọc theo trạng thái, mới nhất trước, phân trang",
+        "description": "status: New | Confirmed | Completed | Cancelled (bỏ trống = tất cả). pageSize 1–100 (mặc định 20).",
+        "operationId": "ListAdminOrders",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/OrderStatus"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfAdminOrderSummaryDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/orders/stats/daily": {
+      "get": {
+        "tags": ["AdminOrders"],
+        "summary": "Thống kê đơn theo ngày (admin): số đơn, doanh thu, số đơn theo trạng thái",
+        "description": "from/to dạng yyyy-MM-dd, tính cả hai đầu, chia ngày theo giờ shop (Asia/Ho_Chi_Minh). Bỏ trống to = hôm nay; bỏ trống from = to lùi 29 ngày (30 ngày gần nhất). Tối đa 90 ngày; from > to hoặc sai định dạng → 400. days có đủ mọi ngày trong khoảng (ngày không có đơn = 0). orderCount gồm cả đơn đã huỷ; revenue chỉ cộng đơn KHÔNG bị huỷ; đếm theo trạng thái hiện tại của đơn.",
+        "operationId": "GetAdminDailyOrderStats",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Ngày đầu (yyyy-MM-dd, giờ shop). Bỏ trống = to lùi 29 ngày.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Ngày cuối, tính cả ngày này (yyyy-MM-dd, giờ shop). Bỏ trống = hôm nay.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyOrderStatsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/orders/{id}": {
+      "get": {
+        "tags": ["AdminOrders"],
+        "summary": "Chi tiết đơn (admin): thông tin khách, địa chỉ giao hàng, các dòng với giá lúc đặt",
+        "operationId": "GetAdminOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/orders/{id}/confirm": {
+      "post": {
+        "tags": ["AdminOrders"],
+        "summary": "Xác nhận đơn (New → Confirmed). Trả chi tiết đơn sau khi đổi",
+        "description": "404: không có đơn. 409: trạng thái hiện tại không cho phép (code order.invalid_transition) hoặc đơn vừa bị người khác thay đổi (code concurrency_conflict) — tải lại đơn rồi thử lại.",
+        "operationId": "ConfirmAdminOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/orders/{id}/complete": {
+      "post": {
+        "tags": ["AdminOrders"],
+        "summary": "Hoàn thành đơn (Confirmed → Completed). Trả chi tiết đơn sau khi đổi",
+        "description": "404: không có đơn. 409: trạng thái hiện tại không cho phép (code order.invalid_transition) hoặc đơn vừa bị người khác thay đổi (code concurrency_conflict) — tải lại đơn rồi thử lại.",
+        "operationId": "CompleteAdminOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/orders/{id}/cancel": {
+      "post": {
+        "tags": ["AdminOrders"],
+        "summary": "Huỷ đơn (New → Cancelled; đơn đã xác nhận không huỷ được). Trả chi tiết đơn sau khi đổi",
+        "description": "404: không có đơn. 409: trạng thái hiện tại không cho phép (code order.invalid_transition) hoặc đơn vừa bị người khác thay đổi (code concurrency_conflict) — tải lại đơn rồi thử lại.",
+        "operationId": "CancelAdminOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOrderDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AddCartItemRequest": {
+        "required": ["productId"],
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "description": "Sản phẩm đang bán (không có / đang ẩn / đã xoá → 404).",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer",
+            "description": "Số lượng CỘNG THÊM vào dòng sẵn có: 1–99, mặc định 1. Tổng của dòng tối đa 99 (vượt → 409 `cart.quantity_limit`).",
+            "format": "int32"
+          }
+        },
+        "description": "Thêm sản phẩm vào giỏ. Chủ giỏ lấy từ access token, không nhận từ body."
+      },
+      "AdminCategoryDto": {
+        "required": ["id", "name", "productCount", "deletedProductCount", "createdAt"],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id danh mục.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "Tên danh mục."
+          },
+          "productCount": {
+            "type": "integer",
+            "description": "Số sản phẩm chưa xoá (gồm cả đang ẩn).",
+            "format": "int32"
+          },
+          "deletedProductCount": {
+            "type": "integer",
+            "description": "Số sản phẩm đã xoá mềm vẫn thuộc danh mục. Danh mục chỉ xoá được khi `productCount + deletedProductCount = 0`.",
+            "format": "int32"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Thời điểm tạo.",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": ["null", "string"],
+            "description": "Thời điểm sửa gần nhất; null nếu chưa sửa.",
+            "format": "date-time"
+          }
+        },
+        "description": "Danh mục trong khu quản trị (F15), kèm số sản phẩm đang tham chiếu."
+      },
+      "AdminOrderDetailDto": {
+        "required": [
+          "id",
+          "status",
+          "total",
+          "createdAt",
+          "customer",
+          "shipping",
+          "items",
+          "canConfirm",
+          "canComplete",
+          "canCancel"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Mã đơn.",
+            "format": "uuid"
+          },
+          "status": {
+            "description": "New | Confirmed | Completed | Cancelled.",
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "total": {
+            "type": "number",
+            "description": "Tổng tiền (VND) theo giá đã chốt.",
+            "format": "double"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Thời điểm đặt.",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": ["null", "string"],
+            "description": "Lần đổi trạng thái gần nhất (null nếu chưa đổi).",
+            "format": "date-time"
+          },
+          "customer": {
+            "description": "Tài khoản đặt đơn.",
+            "$ref": "#/components/schemas/OrderCustomerDto"
+          },
+          "shipping": {
+            "description": "Người nhận, SĐT, địa chỉ giao hàng.",
+            "$ref": "#/components/schemas/OrderShippingDto"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderItemDto"
+            },
+            "description": "Các dòng của đơn."
+          },
+          "canConfirm": {
+            "type": "boolean",
+            "description": "Admin xác nhận được không (chỉ khi `New`)."
+          },
+          "canComplete": {
+            "type": "boolean",
+            "description": "Admin hoàn thành được không (chỉ khi `Confirmed`)."
+          },
+          "canCancel": {
+            "type": "boolean",
+            "description": "Admin huỷ được không (chỉ khi `New`)."
+          }
+        },
+        "description": "Chi tiết đơn cho admin. Tên + giá từng dòng là snapshot lúc đặt (Quy tắc 1)."
+      },
+      "AdminOrderSummaryDto": {
+        "required": [
+          "id",
+          "status",
+          "total",
+          "itemCount",
+          "createdAt",
+          "customerName",
+          "customerEmail",
+          "canConfirm",
+          "canComplete",
+          "canCancel"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Mã đơn.",
+            "format": "uuid"
+          },
+          "status": {
+            "description": "New | Confirmed | Completed | Cancelled.",
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "total": {
+            "type": "number",
+            "description": "Tổng tiền (VND) theo giá đã chốt lúc đặt.",
+            "format": "double"
+          },
+          "itemCount": {
+            "type": "integer",
+            "description": "Số dòng sản phẩm.",
+            "format": "int32"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Thời điểm đặt.",
+            "format": "date-time"
+          },
+          "customerName": {
+            "type": "string",
+            "description": "Họ tên tài khoản đặt đơn."
+          },
+          "customerEmail": {
+            "type": "string",
+            "description": "Email tài khoản đặt đơn."
+          },
+          "canConfirm": {
+            "type": "boolean",
+            "description": "Admin xác nhận được không (chỉ khi `New`)."
+          },
+          "canComplete": {
+            "type": "boolean",
+            "description": "Admin hoàn thành được không (chỉ khi `Confirmed`)."
+          },
+          "canCancel": {
+            "type": "boolean",
+            "description": "Admin huỷ được không (chỉ khi `New`)."
+          }
+        },
+        "description": "Một dòng trong bảng đơn hàng của admin. Cờ `canX` tính từ OrderTransitions (Domain) để FE chỉ hiện\nnút hợp lệ; server vẫn tự kiểm tra lại khi admin bấm (sai luồng → 409)."
+      },
+      "AdminProductDto": {
+        "required": [
+          "id",
+          "name",
+          "price",
+          "categoryId",
+          "categoryName",
+          "isVisible",
+          "version",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id sản phẩm.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "Tên sản phẩm."
+          },
+          "description": {
+            "type": ["null", "string"],
+            "description": "Mô tả; null khi không có."
+          },
+          "price": {
+            "type": "number",
+            "description": "Giá hiện hành (VND, số nguyên đồng).",
+            "format": "double"
+          },
+          "imageUrl": {
+            "type": ["null", "string"],
+            "description": "Đường dẫn ảnh tĩnh (vd `/uploads/products/….webp`); null khi chưa có ảnh."
+          },
+          "categoryId": {
+            "type": "string",
+            "description": "Id danh mục.",
+            "format": "uuid"
+          },
+          "categoryName": {
+            "type": "string",
+            "description": "Tên danh mục."
+          },
+          "isVisible": {
+            "type": "boolean",
+            "description": "Đang hiện ở trang khách hay không."
+          },
+          "version": {
+            "type": "integer",
+            "description": "Phiên bản dữ liệu (optimistic concurrency). Gửi lại nguyên giá trị này khi sửa; người khác đã sửa trước → 409.\nMỗi lần ghi (sửa, ẩn/hiện, đổi ảnh) đều đổi version.",
+            "format": "uint32"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Thời điểm tạo.",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": ["null", "string"],
+            "description": "Thời điểm sửa gần nhất; null nếu chưa sửa.",
+            "format": "date-time"
+          }
+        },
+        "description": "Sản phẩm trong khu quản trị (F16): thấy cả sản phẩm đang ẩn; sản phẩm đã xoá mềm không xuất hiện."
+      },
+      "AuthTokenResponse": {
+        "required": ["accessToken", "tokenType", "expiresAt", "user"],
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "JWT, gửi kèm header `Authorization: Bearer …`."
+          },
+          "tokenType": {
+            "type": "string",
+            "description": "Luôn là `Bearer`."
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "Thời điểm access token hết hạn (15 phút sau khi phát).",
+            "format": "date-time"
+          },
+          "user": {
+            "description": "Người dùng đã đăng nhập.",
+            "$ref": "#/components/schemas/AuthUserResponse"
+          }
+        },
+        "description": "Access token trả trong body (SPA giữ trong bộ nhớ). Refresh token KHÔNG có ở đây: nằm trong cookie HttpOnly\n`ms_refresh` (Path=/api/v1/auth)."
+      },
+      "AuthUserResponse": {
+        "required": ["id", "email", "fullName", "roles"],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id người dùng (trùng claim `sub` của access token).",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string",
+            "description": "Email đăng nhập."
+          },
+          "fullName": {
+            "type": "string",
+            "description": "Họ tên."
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Role: `Admin` và/hoặc `Customer`."
+          }
+        },
+        "description": "Thông tin người dùng hiện tại."
+      },
+      "CartDto": {
+        "required": ["items", "totalQuantity", "subtotal", "hasUnavailableItems"],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartItemDto"
+            },
+            "description": "Các dòng của giỏ."
+          },
+          "totalQuantity": {
+            "type": "integer",
+            "description": "Tổng số lượng mọi dòng (badge trên header), kể cả dòng không còn bán.",
+            "format": "int32"
+          },
+          "subtotal": {
+            "type": "number",
+            "description": "Tạm tính (VND) — CHỈ cộng các dòng còn bán.",
+            "format": "double"
+          },
+          "hasUnavailableItems": {
+            "type": "boolean",
+            "description": "Có dòng không còn bán: FE cảnh báo, đặt hàng sẽ bị từ chối tới khi bỏ dòng đó."
+          }
+        },
+        "description": "Giỏ hàng của khách (F8, F9) — giá là giá HIỆN HÀNH, chỉ để xem; giá chốt khi đặt hàng (Quy tắc 1)."
+      },
+      "CartItemDto": {
+        "required": ["productId", "name", "unitPrice", "quantity", "lineTotal", "unavailable"],
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "description": "Id sản phẩm.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "Tên hiện hành của sản phẩm."
+          },
+          "unitPrice": {
+            "type": "number",
+            "description": "Giá hiện hành (VND).",
+            "format": "double"
+          },
+          "imageUrl": {
+            "type": ["null", "string"],
+            "description": "Đường dẫn ảnh; null khi chưa có ảnh."
+          },
+          "quantity": {
+            "type": "integer",
+            "description": "Số lượng (1–99).",
+            "format": "int32"
+          },
+          "lineTotal": {
+            "type": "number",
+            "description": "UnitPrice × Quantity.",
+            "format": "double"
+          },
+          "unavailable": {
+            "type": "boolean",
+            "description": "Sản phẩm đã bị ẩn hoặc xoá sau khi thêm vào giỏ (Quy tắc 3): không đặt được, không tính vào Subtotal."
+          }
+        },
+        "description": "Một dòng giỏ hàng."
+      },
+      "CategoryDto": {
+        "required": ["id", "name"],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id danh mục.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "Tên danh mục."
+          }
+        },
+        "description": "Danh mục sản phẩm (bộ lọc ở trang danh sách)."
+      },
+      "CreateCategoryRequest": {
+        "required": ["name"],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Tên danh mục: bắt buộc, được trim, tối đa 100 ký tự, không trùng (không phân biệt hoa thường)."
+          }
+        },
+        "description": "Tạo danh mục."
+      },
+      "CreateProductRequest": {
+        "required": ["name", "price", "categoryId"],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Tên: bắt buộc, được trim, tối đa 200 ký tự."
+          },
+          "description": {
+            "type": ["null", "string"],
+            "description": "Mô tả: không bắt buộc, tối đa 2000 ký tự; rỗng/khoảng trắng → không có mô tả."
+          },
+          "price": {
+            "type": "number",
+            "description": "Giá VND: số nguyên, lớn hơn 0, tối đa 1.000.000.000.",
+            "format": "double"
+          },
+          "categoryId": {
+            "type": "string",
+            "description": "Danh mục phải tồn tại (không có → 400 `errors.categoryId`).",
+            "format": "uuid"
+          },
+          "isVisible": {
+            "type": "boolean",
+            "description": "Hiện ngay ở trang khách hay không; mặc định `true`."
+          }
+        },
+        "description": "Tạo sản phẩm. Ảnh tải lên riêng qua `POST /api/v1/admin/products/{id}/image`."
+      },
+      "DailyOrderStatsDto": {
+        "required": ["from", "to", "timeZone", "days"],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "Ngày đầu (yyyy-MM-dd, giờ shop) — đã áp mặc định nếu request bỏ trống.",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "description": "Ngày cuối (yyyy-MM-dd, giờ shop), tính cả ngày này.",
+            "format": "date"
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "Múi giờ IANA dùng để chia ngày (`Asia/Ho_Chi_Minh`)."
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DailyOrderStatsItemDto"
+            },
+            "description": "Mỗi ngày một phần tử, tăng dần theo ngày."
+          }
+        },
+        "description": "Thống kê đơn theo ngày cho biểu đồ admin (N10). `days` có ĐỦ mọi ngày từ `from` đến `to` (kể cả hai\nđầu), tăng dần; ngày không có đơn mang số 0."
+      },
+      "DailyOrderStatsItemDto": {
+        "required": [
+          "date",
+          "orderCount",
+          "revenue",
+          "newCount",
+          "confirmedCount",
+          "completedCount",
+          "cancelledCount"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "Ngày (yyyy-MM-dd, giờ shop).",
+            "format": "date"
+          },
+          "orderCount": {
+            "type": "integer",
+            "description": "Tổng số đơn đặt trong ngày, gồm cả đơn đã huỷ.",
+            "format": "int32"
+          },
+          "revenue": {
+            "type": "number",
+            "description": "Tổng tiền (VND) của các đơn KHÔNG bị huỷ (Mới + Đã xác nhận + Hoàn thành), theo giá đã chốt.",
+            "format": "double"
+          },
+          "newCount": {
+            "type": "integer",
+            "description": "Số đơn đang ở trạng thái Mới.",
+            "format": "int32"
+          },
+          "confirmedCount": {
+            "type": "integer",
+            "description": "Số đơn đang ở trạng thái Đã xác nhận.",
+            "format": "int32"
+          },
+          "completedCount": {
+            "type": "integer",
+            "description": "Số đơn đang ở trạng thái Hoàn thành.",
+            "format": "int32"
+          },
+          "cancelledCount": {
+            "type": "integer",
+            "description": "Số đơn đã huỷ.",
+            "format": "int32"
+          }
+        },
+        "description": "Số đơn và doanh thu của một ngày (ngày = ngày ĐẶT đơn theo giờ shop). Đếm theo trạng thái HIỆN TẠI của đơn."
+      },
+      "HttpValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": ["null", "string"]
+          },
+          "title": {
+            "type": ["null", "string"]
+          },
+          "status": {
+            "type": ["null", "integer"],
+            "format": "int32"
+          },
+          "detail": {
+            "type": ["null", "string"]
+          },
+          "instance": {
+            "type": ["null", "string"]
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "code": {
+            "type": ["null", "string"],
+            "description": "Mã lỗi máy đọc được (vd. auth.invalid_credentials, auth.untrusted_origin); không có với lỗi chung."
+          },
+          "traceId": {
+            "type": "string",
+            "description": "Correlation id của request (trùng header X-Correlation-Id), dùng để tra log."
+          }
+        }
+      },
+      "IFormFile": {
+        "type": "string",
+        "format": "binary"
+      },
+      "LoginRequest": {
+        "required": ["email", "password"],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "description": "Đăng nhập bằng email + mật khẩu."
+      },
+      "MyOrderDetailDto": {
+        "required": ["id", "status", "total", "createdAt", "shipping", "items", "canCancel"],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Mã đơn.",
+            "format": "uuid"
+          },
+          "status": {
+            "description": "New | Confirmed | Completed | Cancelled.",
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "total": {
+            "type": "number",
+            "description": "Tổng tiền (VND) theo giá đã chốt.",
+            "format": "double"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Thời điểm đặt.",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": ["null", "string"],
+            "description": "Lần đổi trạng thái gần nhất (null nếu chưa đổi).",
+            "format": "date-time"
+          },
+          "shipping": {
+            "description": "Thông tin giao hàng.",
+            "$ref": "#/components/schemas/OrderShippingDto"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderItemDto"
+            },
+            "description": "Các dòng của đơn."
+          },
+          "canCancel": {
+            "type": "boolean",
+            "description": "Khách còn tự huỷ được không (chỉ khi `New`)."
+          }
+        },
+        "description": "Chi tiết đơn của khách. Tên + giá là snapshot lúc đặt (Quy tắc 1)."
+      },
+      "MyOrderSummaryDto": {
+        "required": ["id", "status", "total", "itemCount", "createdAt"],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Mã đơn.",
+            "format": "uuid"
+          },
+          "status": {
+            "description": "New | Confirmed | Completed | Cancelled.",
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "total": {
+            "type": "number",
+            "description": "Tổng tiền (VND) theo giá đã chốt lúc đặt.",
+            "format": "double"
+          },
+          "itemCount": {
+            "type": "integer",
+            "description": "Số dòng sản phẩm.",
+            "format": "int32"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Thời điểm đặt.",
+            "format": "date-time"
+          }
+        },
+        "description": "Một dòng trong danh sách \"Đơn của tôi\"."
+      },
+      "OrderCustomerDto": {
+        "required": ["id", "fullName", "email"],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id tài khoản.",
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": "string",
+            "description": "Họ tên tài khoản."
+          },
+          "email": {
+            "type": "string",
+            "description": "Email đăng nhập."
+          }
+        },
+        "description": "Tài khoản khách đã đặt đơn (khác người nhận trong OrderShippingDto)."
+      },
+      "OrderItemDto": {
+        "required": ["productId", "productName", "unitPrice", "quantity", "lineTotal"],
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "unitPrice": {
+            "type": "number",
+            "format": "double"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lineTotal": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "description": "Một dòng đơn: tên + đơn giá là snapshot lúc đặt."
+      },
+      "OrderShippingDto": {
+        "required": ["recipientName", "phone", "address"],
+        "type": "object",
+        "properties": {
+          "recipientName": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          }
+        },
+        "description": "Thông tin giao hàng của đơn."
+      },
+      "OrderStatus": {
+        "enum": ["New", "Confirmed", "Completed", "Cancelled"],
+        "description": "Trạng thái đơn: New → Confirmed → Completed, hoặc New → Cancelled."
+      },
+      "PagedResultOfAdminCategoryDto": {
+        "required": ["items", "page", "pageSize", "totalCount"],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminCategoryDto"
+            },
+            "description": "Phần tử của trang hiện tại (rỗng khi trang vượt quá dữ liệu)."
+          },
+          "page": {
+            "type": "integer",
+            "description": "Số trang, bắt đầu từ 1.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "Số phần tử tối đa mỗi trang.",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "description": "Tổng số phần tử khớp bộ lọc (mọi trang).",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "description": "Tổng số trang; 0 khi không có phần tử nào.",
+            "format": "int32"
+          }
+        },
+        "description": "Một trang kết quả; totalPages tính từ totalCount và pageSize."
+      },
+      "PagedResultOfAdminOrderSummaryDto": {
+        "required": ["items", "page", "pageSize", "totalCount"],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminOrderSummaryDto"
+            },
+            "description": "Phần tử của trang hiện tại (rỗng khi trang vượt quá dữ liệu)."
+          },
+          "page": {
+            "type": "integer",
+            "description": "Số trang, bắt đầu từ 1.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "Số phần tử tối đa mỗi trang.",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "description": "Tổng số phần tử khớp bộ lọc (mọi trang).",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "description": "Tổng số trang; 0 khi không có phần tử nào.",
+            "format": "int32"
+          }
+        },
+        "description": "Một trang kết quả; totalPages tính từ totalCount và pageSize."
+      },
+      "PagedResultOfAdminProductDto": {
+        "required": ["items", "page", "pageSize", "totalCount"],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminProductDto"
+            },
+            "description": "Phần tử của trang hiện tại (rỗng khi trang vượt quá dữ liệu)."
+          },
+          "page": {
+            "type": "integer",
+            "description": "Số trang, bắt đầu từ 1.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "Số phần tử tối đa mỗi trang.",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "description": "Tổng số phần tử khớp bộ lọc (mọi trang).",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "description": "Tổng số trang; 0 khi không có phần tử nào.",
+            "format": "int32"
+          }
+        },
+        "description": "Một trang kết quả; totalPages tính từ totalCount và pageSize."
+      },
+      "PagedResultOfMyOrderSummaryDto": {
+        "required": ["items", "page", "pageSize", "totalCount"],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyOrderSummaryDto"
+            },
+            "description": "Phần tử của trang hiện tại (rỗng khi trang vượt quá dữ liệu)."
+          },
+          "page": {
+            "type": "integer",
+            "description": "Số trang, bắt đầu từ 1.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "Số phần tử tối đa mỗi trang.",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "description": "Tổng số phần tử khớp bộ lọc (mọi trang).",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "description": "Tổng số trang; 0 khi không có phần tử nào.",
+            "format": "int32"
+          }
+        },
+        "description": "Một trang kết quả; totalPages tính từ totalCount và pageSize."
+      },
+      "PagedResultOfProductSummaryDto": {
+        "required": ["items", "page", "pageSize", "totalCount"],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductSummaryDto"
+            },
+            "description": "Phần tử của trang hiện tại (rỗng khi trang vượt quá dữ liệu)."
+          },
+          "page": {
+            "type": "integer",
+            "description": "Số trang, bắt đầu từ 1.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "Số phần tử tối đa mỗi trang.",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "description": "Tổng số phần tử khớp bộ lọc (mọi trang).",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "description": "Tổng số trang; 0 khi không có phần tử nào.",
+            "format": "int32"
+          }
+        },
+        "description": "Một trang kết quả; totalPages tính từ totalCount và pageSize."
+      },
+      "PlaceOrderRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": ["null", "string"],
+            "description": "Họ tên người nhận, 1–100 ký tự (đã trim)."
+          },
+          "phone": {
+            "type": ["null", "string"],
+            "description": "Số di động Việt Nam: `0901234567`, `+84901234567`, `84901234567`; cho phép khoảng trắng, dấu chấm,\ngạch. Lưu dạng `0xxxxxxxxx`."
+          },
+          "address": {
+            "type": ["null", "string"],
+            "description": "Địa chỉ giao hàng, 5–500 ký tự (đã trim)."
+          }
+        },
+        "description": "Đặt hàng COD từ giỏ hiện tại. Chỉ gồm thông tin giao hàng: chủ đơn lấy từ access token, sản phẩm + số lượng lấy\ntừ giỏ trên server, giá lấy từ DB lúc đặt — client không gửi được giá hay id người dùng."
+      },
+      "PlaceOrderResult": {
+        "required": ["orderId", "status", "total", "itemCount", "createdAt"],
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "description": "Mã đơn (dùng cho `GET /api/v1/orders/mine/{id}`).",
+            "format": "uuid"
+          },
+          "status": {
+            "description": "Luôn `New`.",
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "total": {
+            "type": "number",
+            "description": "Tổng tiền (VND) theo giá đã chốt.",
+            "format": "double"
+          },
+          "itemCount": {
+            "type": "integer",
+            "description": "Số dòng của đơn.",
+            "format": "int32"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Thời điểm đặt.",
+            "format": "date-time"
+          }
+        },
+        "description": "Đơn vừa tạo."
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": ["null", "string"]
+          },
+          "title": {
+            "type": ["null", "string"]
+          },
+          "status": {
+            "type": ["null", "integer"],
+            "format": "int32"
+          },
+          "detail": {
+            "type": ["null", "string"]
+          },
+          "instance": {
+            "type": ["null", "string"]
+          },
+          "code": {
+            "type": ["null", "string"],
+            "description": "Mã lỗi máy đọc được (vd. auth.invalid_credentials, auth.untrusted_origin); không có với lỗi chung."
+          },
+          "traceId": {
+            "type": "string",
+            "description": "Correlation id của request (trùng header X-Correlation-Id), dùng để tra log."
+          }
+        }
+      },
+      "ProductDetailDto": {
+        "required": ["id", "name", "price", "categoryId", "categoryName"],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id sản phẩm.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "Tên sản phẩm."
+          },
+          "description": {
+            "type": ["null", "string"],
+            "description": "Mô tả; null khi không có."
+          },
+          "price": {
+            "type": "number",
+            "description": "Giá hiện hành (VND, số nguyên đồng).",
+            "format": "double"
+          },
+          "imageUrl": {
+            "type": ["null", "string"],
+            "description": "Đường dẫn ảnh; null khi chưa có ảnh."
+          },
+          "categoryId": {
+            "type": "string",
+            "description": "Id danh mục.",
+            "format": "uuid"
+          },
+          "categoryName": {
+            "type": "string",
+            "description": "Tên danh mục."
+          }
+        },
+        "description": "Chi tiết sản phẩm public (F4)."
+      },
+      "ProductSummaryDto": {
+        "required": ["id", "name", "price", "categoryId", "categoryName"],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id sản phẩm.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "Tên sản phẩm."
+          },
+          "price": {
+            "type": "number",
+            "description": "Giá hiện hành (VND, số nguyên đồng).",
+            "format": "double"
+          },
+          "imageUrl": {
+            "type": ["null", "string"],
+            "description": "Đường dẫn ảnh; null khi chưa có ảnh."
+          },
+          "categoryId": {
+            "type": "string",
+            "description": "Id danh mục.",
+            "format": "uuid"
+          },
+          "categoryName": {
+            "type": "string",
+            "description": "Tên danh mục."
+          }
+        },
+        "description": "Sản phẩm trong danh sách public (F1–F3). Chỉ dữ liệu public: không có cờ ẩn/xoá, audit, version."
+      },
+      "RegisterRequest": {
+        "required": ["fullName", "email", "password"],
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "description": "Họ tên (tối đa 100 ký tự)."
+          },
+          "email": {
+            "type": "string",
+            "description": "Email đăng nhập, duy nhất."
+          },
+          "password": {
+            "type": "string",
+            "description": "Mật khẩu: tối thiểu 8 ký tự, có chữ hoa, chữ thường, chữ số và ký tự đặc biệt."
+          }
+        },
+        "description": "Đăng ký tài khoản khách."
+      },
+      "RegistrationPendingResponse": {
+        "required": ["email", "expiresAt", "resendAvailableAt"],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email nhận mã (đã chuẩn hoá chữ thường)."
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "Mã hết hạn lúc này; quá hạn thì phải đăng ký lại.",
+            "format": "date-time"
+          },
+          "resendAvailableAt": {
+            "type": "string",
+            "description": "Từ lúc này mới được gọi `/auth/register/resend`.",
+            "format": "date-time"
+          }
+        },
+        "description": "Đăng ký đang chờ xác thực email: mã đã gửi, CHƯA có tài khoản. Gọi `/auth/register/verify` với mã trong email."
+      },
+      "ResendRegistrationCodeRequest": {
+        "required": ["email"],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          }
+        },
+        "description": "Gửi lại mã OTP cho đăng ký đang chờ."
+      },
+      "SetProductVisibilityRequest": {
+        "required": ["isVisible"],
+        "type": "object",
+        "properties": {
+          "isVisible": {
+            "type": "boolean",
+            "description": "`true` = hiện, `false` = ẩn."
+          }
+        },
+        "description": "Ẩn/hiện sản phẩm ở trang khách."
+      },
+      "UpdateCartItemRequest": {
+        "required": ["quantity"],
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "integer",
+            "description": "Số lượng mới: 1–99. Muốn bỏ dòng dùng `DELETE /api/v1/cart/items/{productId}`.",
+            "format": "int32"
+          }
+        },
+        "description": "Đặt số lượng cho một dòng đã có trong giỏ."
+      },
+      "UpdateCategoryRequest": {
+        "required": ["name"],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Tên mới: bắt buộc, được trim, tối đa 100 ký tự, không trùng danh mục khác (không phân biệt hoa thường)."
+          }
+        },
+        "description": "Đổi tên danh mục."
+      },
+      "UpdateProductRequest": {
+        "required": ["name", "price", "categoryId", "version"],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Tên: bắt buộc, được trim, tối đa 200 ký tự."
+          },
+          "description": {
+            "type": ["null", "string"],
+            "description": "Mô tả: không bắt buộc, tối đa 2000 ký tự; rỗng/khoảng trắng → xoá mô tả."
+          },
+          "price": {
+            "type": "number",
+            "description": "Giá VND: số nguyên, lớn hơn 0, tối đa 1.000.000.000. Đơn đã đặt giữ giá cũ.",
+            "format": "double"
+          },
+          "categoryId": {
+            "type": "string",
+            "description": "Danh mục phải tồn tại.",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "description": "`version` lấy từ lần đọc sản phẩm gần nhất. Sản phẩm đã bị ghi sau lần đọc đó → 409\n`concurrency_conflict`; tải lại rồi sửa tiếp.",
+            "format": "uint32"
+          }
+        },
+        "description": "Sửa sản phẩm (không gồm ẩn/hiện và ảnh — có endpoint riêng)."
+      },
+      "VerifyRegistrationRequest": {
+        "required": ["email", "otp"],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email đã dùng ở bước đăng ký."
+          },
+          "otp": {
+            "type": "string",
+            "description": "Mã 6 chữ số trong email."
+          }
+        },
+        "description": "Nhập mã OTP đã gửi tới email để hoàn tất đăng ký."
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Auth"
+    },
+    {
+      "name": "Catalog"
+    },
+    {
+      "name": "Cart"
+    },
+    {
+      "name": "Orders"
+    },
+    {
+      "name": "Admin"
+    },
+    {
+      "name": "AdminCategories"
+    },
+    {
+      "name": "AdminProducts"
+    },
+    {
+      "name": "AdminOrders"
+    }
+  ]
+}

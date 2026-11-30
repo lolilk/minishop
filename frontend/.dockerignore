@@ -1,0 +1,20 @@
+# Loại trừ cho frontend/Dockerfile (build context = frontend/).
+# node_modules phải bị loại: image tự `npm ci` cho Linux, binary native của macOS không chạy được.
+node_modules/
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+.eslintcache
+playwright-report/
+test-results/
+blob-report/
+npm-debug.log*
+
+# Secret / cấu hình máy local
+.env
+.env.*
+
+# Không cần trong image
+Dockerfile
+.dockerignore
