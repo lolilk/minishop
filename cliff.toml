@@ -1,0 +1,67 @@
+# Cấu hình git-cliff (N9) — sinh docs/commit-log.md (nhật ký commit) từ Conventional Commits.
+# Chạy: ./scripts/changelog.sh   (git-cliff chạy trong Docker, image ghim tag + digest trong script)
+# Tài liệu cấu hình: https://git-cliff.org/docs/configuration
+
+[changelog]
+header = """
+# Nhật ký commit
+
+Toàn bộ commit của MiniShop, nhóm theo type. File này **được sinh tự động** từ lịch sử commit
+(Conventional Commits) bằng [git-cliff](https://git-cliff.org) — đừng sửa tay, hãy chạy `./scripts/changelog.sh`.
+Release notes biên tập theo phiên bản nằm ở [CHANGELOG.md](../CHANGELOG.md).\n
+"""
+# Chỉ in dòng tiêu đề commit (description). Thân commit và footer (Co-Authored-By, BREAKING CHANGE: …)
+# không được render, nên dòng Co-Authored-By không lọt vào nội dung.
+body = """
+{% if version -%}
+## [{{ version | trim_start_matches(pat="v") }}] - {{ timestamp | date(format="%Y-%m-%d") }}
+{% else -%}
+## [Chưa phát hành]
+{% endif -%}
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group | striptags | trim | upper_first }}
+{% for commit in commits %}
+- {% if commit.scope %}**{{ commit.scope }}:** {% endif %}\
+{% if commit.breaking %}[**THAY ĐỔI PHÁ VỠ**] {% endif %}\
+{{ commit.message | split(pat="\n") | first | trim }} \
+(`{{ commit.id | truncate(length=7, end="") }}`)\
+{% endfor %}
+{% endfor %}
+"""
+footer = ""
+trim = true
+# Không có remote, không gọi API GitHub.
+render_always = false
+
+[git]
+conventional_commits = true
+# Commit không theo Conventional Commits vẫn giữ lại (nhóm "Khác") để không mất lịch sử.
+filter_unconventional = false
+split_commits = false
+protect_breaking_commits = true
+filter_commits = false
+tag_pattern = "v[0-9]+\\.[0-9]+\\.[0-9]+.*"
+topo_order = false
+sort_commits = "newest"
+
+# Thứ tự nhóm điều khiển bằng comment HTML <!-- NN --> (bị striptags bỏ khi render).
+# Quy tắc khớp theo thứ tự từ trên xuống; quy tắc đầu tiên khớp sẽ thắng.
+commit_parsers = [
+  # Dependabot: bỏ các commit chore(deps)/build(deps) nâng version tự động — đã có trong PR Dependabot.
+  { message = "^(chore|build)\\(deps(-dev)?\\)", skip = true },
+  { message = "^Merge (pull request|branch)", skip = true },
+  # Commit chỉ để sinh lại docs/commit-log.md: bỏ, để `changelog.sh --check` xanh ngay sau khi commit file đó.
+  { message = "^docs\\(changelog\\)", skip = true },
+  { message = "^feat", group = "<!-- 00 -->Tính năng mới" },
+  { message = "^fix", group = "<!-- 01 -->Sửa lỗi" },
+  { message = "^perf", group = "<!-- 02 -->Hiệu năng" },
+  { message = "^refactor", group = "<!-- 03 -->Tái cấu trúc" },
+  { message = "^test", group = "<!-- 04 -->Kiểm thử" },
+  { message = "^docs", group = "<!-- 05 -->Tài liệu" },
+  { message = "^build", group = "<!-- 06 -->Build và Docker" },
+  { message = "^ci", group = "<!-- 07 -->CI" },
+  { message = "^style", group = "<!-- 08 -->Định dạng mã" },
+  { message = "^chore", group = "<!-- 09 -->Việc khác" },
+  { message = "^revert", group = "<!-- 10 -->Hoàn tác" },
+  { message = ".*", group = "<!-- 11 -->Khác" },
+]
