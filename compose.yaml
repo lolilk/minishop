@@ -1,5 +1,4 @@
-# Thư mục/repo tên minishop, nhưng tên COMPOSE giữ "minishop60": nếu máy đã từng chạy dự án gốc (compose "minishop"),
-# trùng tên sẽ dùng chung container và volume pgdata → migration đè lên database cũ.
+# Chạy cả hệ thống:  cp .env.example .env && docker compose up -d --build
 name: minishop-demo
 
 services:
@@ -8,7 +7,7 @@ services:
     environment:
       POSTGRES_DB: minishop
       POSTGRES_USER: minishop
-      POSTGRES_PASSWORD: minishop_dev_only
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-minishop_dev_only}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -22,5 +21,28 @@ services:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
 
+  api:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ConnectionStrings__Postgres: Host=postgres;Database=minishop;Username=minishop;Password=${POSTGRES_PASSWORD:-minishop_dev_only}
+      ConnectionStrings__Redis: redis:6379
+      Jwt__Key: ${JWT_KEY:?Thiếu JWT_KEY - chạy cp .env.example .env}
+      Storage__ImagesPath: /app/uploads
+    volumes:
+      - uploads:/app/uploads   # ảnh sản phẩm: xoá container vẫn còn
+    ports:
+      - "127.0.0.1:5047:8080"  # mở cho Vite dev (Bước 18) và cho curl
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:3000:8080"  # mở http://localhost:3000
+    depends_on: [api]
+
 volumes:
   pgdata:
+  uploads:

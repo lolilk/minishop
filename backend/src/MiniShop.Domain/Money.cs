@@ -1,8 +1,5 @@
 namespace MiniShop.Domain;
 
-/// <summary>Lỗi vi phạm quy tắc nghiệp vụ → Api trả 409.</summary>
-public sealed class DomainException(string message) : Exception(message);
-
 /// <summary>Value object: tiền VND, không âm, so sánh theo giá trị (record).</summary>
 public sealed record Money
 {
