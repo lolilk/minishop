@@ -1,0 +1,30 @@
+# Normalize line endings: LF in repo and working tree (matches .editorconfig)
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Shell scripts must stay LF (run inside Linux containers)
+*.sh text eol=lf
+
+# Lockfiles: treat as generated in diffs
+package-lock.json linguist-generated=true -diff
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+*.zip binary
+*.gz binary
+*.pfx binary
+*.snk binary

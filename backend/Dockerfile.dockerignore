@@ -1,0 +1,19 @@
+# Loại trừ cho backend/Dockerfile (build context = gốc repo).
+# Chiến lược allowlist: bỏ hết, chỉ mở lại đúng những gì tầng build cần.
+*
+!global.json
+!.editorconfig
+!backend/Directory.Build.props
+!backend/Directory.Packages.props
+!backend/src/
+
+# Rác build / dữ liệu local bên trong src
+**/bin/
+**/obj/
+**/TestResults/
+**/uploads/
+**/*.user
+**/.vs/
+**/.env
+**/.env.*
+**/appsettings.*.local.json

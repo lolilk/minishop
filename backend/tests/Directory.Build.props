@@ -1,0 +1,23 @@
+<Project>
+  <!-- Kế thừa backend/Directory.Build.props rồi bổ sung cấu hình chung cho project test. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!-- xUnit v3 chạy trên Microsoft Testing Platform: test project là executable. -->
+    <OutputType>Exe</OutputType>
+    <!-- Tên test theo quy ước Method_scenario_expected (skill testing-quality) dùng dấu gạch dưới. -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Shouldly" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Shouldly" />
+  </ItemGroup>
+</Project>

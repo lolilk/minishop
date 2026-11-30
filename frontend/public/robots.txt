@@ -1,0 +1,6 @@
+# MiniShop — SEO cơ bản (xem README "Ghi chú SEO").
+# Cho crawl trang công khai (/, /products/:id). Không Disallow các trang riêng tư (/cart, /admin…):
+# nginx trả header `X-Robots-Tag: noindex` cho chúng, mà bị chặn crawl thì bot không đọc được header đó.
+User-agent: *
+Allow: /
+Disallow: /api/

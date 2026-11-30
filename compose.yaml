@@ -1,0 +1,196 @@
+# MiniShop — Docker Compose: toàn bộ hệ thống bằng MỘT lệnh (T6.5)
+#
+#   docker compose up --build -d      # build image api + web, chạy 4 service
+#   docker compose ps                 # chờ cả 4 báo (healthy)
+#   mở http://localhost:8080          # tài khoản demo: admin@minishop.local / Admin@123456
+#
+# Chỉ hạ tầng cho dev (API chạy bằng scripts/dotnet.sh, web bằng `npm run dev`) — thêm compose.dev.yaml để
+# mở cổng loopback 5432/6379 cho công cụ dev trên máy:
+#   docker compose -f compose.yaml -f compose.dev.yaml up -d postgres redis
+#
+# Luồng khởi động (depends_on + healthcheck):
+#   postgres, redis (healthy) → api (migrate + seed rồi mới mở cổng → healthy) → web (nginx)
+#
+# Cổng: chỉ `web` có cổng host, mặc định CHỈ loopback 127.0.0.1:8080 (WEB_BIND, WEB_PORT). Khoá JWT và mật khẩu
+# admin mặc định là công khai → chỉ đặt WEB_BIND=0.0.0.0 (mở cho LAN) khi đã đặt JWT_SIGNING_KEY và
+# SEED_ADMIN_PASSWORD riêng. API KHÔNG có cổng host — trình duyệt đi qua nginx CÙNG ORIGIN (cookie refresh
+# SameSite=Strict; cookie Secure chỉ được trình duyệt gửi trên http://localhost hoặc HTTPS).
+# postgres/redis KHÔNG có cổng host ở file này (tránh "port is already allocated" khi máy đã có Postgres/Redis);
+# cổng loopback cho dev nằm ở compose.dev.yaml.
+#
+# Xem log có cấu trúc bằng Seq (N5, TUỲ CHỌN — service `seq` nằm sau profile `observability`, `docker compose up`
+# thường KHÔNG chạy nó):
+#   SEQ_ACCEPT_EULA=Y SEQ_SERVER_URL=http://seq:5341 docker compose --profile observability up -d
+#   mở http://localhost:8081 (SEQ_PORT), đăng nhập admin / SEQ_ADMIN_PASSWORD (lần đầu Seq bắt đổi mật khẩu);
+#   lọc: CorrelationId = '<id>'
+#
+# Mọi biến có giá trị mặc định ${VAR:-...} CHỈ dành cho dev/demo (có chữ dev_only / DEV-ONLY) → chạy được
+# ngay không cần file .env. Muốn ghi đè: cp .env.example .env rồi sửa (.env nằm trong .gitignore).
+
+name: minishop
+
+services:
+  postgres:
+    image: postgres:17.12-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-minishop}
+      POSTGRES_USER: ${POSTGRES_USER:-minishop}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-minishop_dev_only}
+    # Không có `ports`: cổng dev 127.0.0.1:${POSTGRES_PORT:-5432} nằm ở compose.dev.yaml.
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # $$ để biến được đọc từ môi trường bên trong container, không phải lúc compose parse.
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    # Ghim 7.2.x: dòng cuối cùng còn giấy phép BSD (7.4+ đổi sang RSALv2/SSPL/AGPL).
+    image: redis:7.2.17-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    # Không có `ports`: cổng dev 127.0.0.1:${REDIS_PORT:-6379} nằm ở compose.dev.yaml.
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  # Tên service PHẢI là `api`: nginx của web proxy tới http://api:8080 (frontend/nginx/default.conf).
+  api:
+    build:
+      # Context là gốc repo (cần global.json + .editorconfig); loại trừ ở backend/Dockerfile.dockerignore.
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      # Production: tắt Scalar/OpenAPI, bắt buộc có Jwt__SigningKey và mật khẩu seed (đặt ngay dưới).
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      # Gss Encryption Mode=Disable: image aspnet không có libgssapi_krb5 → Npgsql bỏ thử GSS (hết dòng lỗi giả trong log).
+      ConnectionStrings__Postgres: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-minishop};Username=${POSTGRES_USER:-minishop};Password=${POSTGRES_PASSWORD:-minishop_dev_only};Gss Encryption Mode=Disable"
+      ConnectionStrings__Redis: "redis:6379"
+      # Tự áp migration + seed (idempotent) trước khi mở cổng → healthcheck chỉ xanh khi DB đã sẵn sàng.
+      Database__MigrateOnStartup: "true"
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:-DEV-ONLY-compose-jwt-signing-key-change-me-0123456789}
+      Seed__AdminPassword: ${SEED_ADMIN_PASSWORD:-Admin@123456}
+      Seed__CustomerPassword: ${SEED_CUSTOMER_PASSWORD:-Customer@123456}
+      # Ảnh upload nằm trong volume `uploads` (còn nguyên sau restart / tạo lại container).
+      FileStorage__RootPath: /app/uploads
+      # Tin header X-Forwarded-* chỉ khi đến từ mạng compose (nginx) → IP client thật cho rate limit login.
+      ForwardedHeaders__KnownNetworks__0: ${COMPOSE_SUBNET:-172.28.0.0/16}
+      # Đăng nhập Google (N11) — chỉ bật khi CẢ HAI có giá trị (đặt trong .env, không commit). Trống = nút Google đưa về
+      # /login?error=google_failed. Redirect URI khai ở Google Console: http://localhost:${WEB_PORT}/api/v1/auth/google/callback.
+      Authentication__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
+      Authentication__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
+      # Seq (N5, tuỳ chọn): trống = không có sink Seq (app như cũ). Bật cùng profile `observability`: http://seq:5341
+      # (cổng ingest của container seq, chỉ trong mạng compose). Không depends_on seq: Seq vắng thì chỉ mất log ở Seq.
+      Seq__ServerUrl: ${SEQ_SERVER_URL:-}
+      Seq__ApiKey: ${SEQ_API_KEY:-}
+      # Xác thực email bằng mã OTP khi đăng ký: TẮT mặc định (đăng ký tạo tài khoản ngay, không gửi email).
+      # Bật: REGISTRATION_REQUIRE_EMAIL_VERIFICATION=true + `--profile email` (Mailpit) hoặc SMTP_* thật trong .env.
+      Registration__RequireEmailVerification: ${REGISTRATION_REQUIRE_EMAIL_VERIFICATION:-false}
+      Smtp__Host: ${SMTP_HOST:-mailpit}
+      Smtp__Port: ${SMTP_PORT:-1025}
+      Smtp__EnableSsl: ${SMTP_ENABLE_SSL:-false}
+      Smtp__UserName: ${SMTP_USERNAME:-}
+      Smtp__Password: ${SMTP_PASSWORD:-}
+      Smtp__FromAddress: ${SMTP_FROM:-no-reply@minishop.local}
+    volumes:
+      - uploads:/app/uploads
+    # Không có `ports`: API chỉ nghe trong mạng nội bộ; truy cập qua http://localhost:${WEB_PORT}/api, /health.
+    healthcheck:
+      # Image aspnet không có curl/wget → bash /dev/tcp gọi /health/live (liveness, không đụng DB/Redis).
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health/live HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && head -n1 <&3 | grep -q ' 200 '"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      # Lần đầu API migrate + seed trước khi mở cổng → cho 60s trước khi tính lần thất bại.
+      start_period: 60s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      # Chỉ khi bật profile `email`; required: false → `docker compose up` thường không cần Mailpit.
+      mailpit:
+        condition: service_started
+        required: false
+
+  # Hộp thư giả (MIT), chỉ chạy với `--profile email`: nhận SMTP ở cổng 1025 trong mạng compose, UI ở loopback 8025.
+  mailpit:
+    profiles: ["email"]
+    # Ghim tag + digest (manifest list đa kiến trúc amd64/arm64).
+    image: axllent/mailpit:v1.33.1@sha256:aef2aacc11f075ec0fb6874275ee4a421e688e11a96ebb296134d1735c7761ce
+    restart: unless-stopped
+    environment:
+      # Chỉ giữ 500 email gần nhất (mặc định của Mailpit), không cần volume: mã OTP chỉ sống 10 phút.
+      MP_MAX_MESSAGES: 500
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  web:
+    build:
+      context: frontend
+    restart: unless-stopped
+    ports:
+      # Cổng host DUY NHẤT. Mặc định chỉ loopback; WEB_BIND=0.0.0.0 mở cho LAN (CHỈ khi đã đổi khoá JWT +
+      # mật khẩu admin). Đổi WEB_PORT nếu 8080 đã bị chiếm.
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Xem log (N5) — CHỈ chạy khi bật profile: docker compose --profile observability up -d (kèm SEQ_SERVER_URL ở api).
+  # Giấy phép: image Seq KHÔNG phải OSS — bản Individual miễn phí cho cá nhân/dev local (EULA của Datalust); dùng cho
+  # nhóm/thương mại cần license riêng. Vì vậy chỉ là công cụ dev tuỳ chọn, không thuộc stack chính, smoke không cần.
+  seq:
+    # Ghim tag + digest (manifest list đa kiến trúc amd64/arm64).
+    image: datalust/seq:2026.1.17526@sha256:76f6ecdf9f742442f5b7e31eb9b94084b952af0575049d5c1e9d9101a6c8100f
+    profiles: ["observability"]
+    restart: unless-stopped
+    environment:
+      # Người dùng tự chấp nhận EULA của Seq (SEQ_ACCEPT_EULA=Y). Không đặt: container seq chỉ in thông báo EULA rồi thoát
+      # (restart lặp lại), stack chính vẫn chạy.
+      ACCEPT_EULA: ${SEQ_ACCEPT_EULA:-N}
+      # Bật xác thực, mật khẩu admin đặt ở lần chạy ĐẦU (volume seqdata). Seq bắt đổi mật khẩu ở lần đăng nhập đầu tiên;
+      # sau đó đổi trong UI Seq.
+      # Mặc định CHỈ cho dev (UI chỉ bind loopback). Ingest (cổng 5341, chỉ trong mạng compose) không cần đăng nhập.
+      SEQ_FIRSTRUN_ADMINPASSWORD: ${SEQ_ADMIN_PASSWORD:-DEV-ONLY-seq-admin-change-me}
+    volumes:
+      - seqdata:/data
+    ports:
+      # UI + API của Seq, CHỈ loopback. Đổi SEQ_PORT nếu 8081 đã bị chiếm.
+      - "127.0.0.1:${SEQ_PORT:-8081}:80"
+
+networks:
+  default:
+    # Ghim subnet để ForwardedHeaders__KnownNetworks__0 của api khớp đúng mạng của nginx.
+    # Đụng subnet với mạng khác trên máy → đặt COMPOSE_SUBNET (vd 172.29.0.0/16).
+    ipam:
+      config:
+        - subnet: ${COMPOSE_SUBNET:-172.28.0.0/16}
+
+volumes:
+  pgdata:
+  redisdata:
+  uploads:
+  seqdata:
