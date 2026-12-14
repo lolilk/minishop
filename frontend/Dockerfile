@@ -8,7 +8,7 @@
 
 # ── Tầng 1: build ───────────────────────────────────────────────────────────────────────────
 # Cùng version Node với CI (.github/workflows/ci.yml) để `npm ci` + engine-strict cho kết quả giống nhau.
-FROM node:22.23.5-alpine AS build
+FROM node:22.24.0-alpine AS build
 WORKDIR /app
 ENV npm_config_update_notifier=false
 
