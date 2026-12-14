@@ -8,7 +8,7 @@
 # Version image ghim khớp scripts/dotnet.sh (SDK 10.0.404 → runtime 10.0.15).
 
 # ── Tầng 1: build ───────────────────────────────────────────────────────────────────────────
-FROM mcr.microsoft.com/dotnet/sdk:10.0.404 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405 AS build
 ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 \
     DOTNET_NOLOGO=1
 WORKDIR /src
@@ -30,7 +30,7 @@ RUN --mount=type=cache,id=minishop-nuget,target=/root/.nuget/packages \
       -c Release -o /app/publish --no-restore -p:UseAppHost=false
 
 # ── Tầng 2: runtime ─────────────────────────────────────────────────────────────────────────
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.15 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16 AS final
 WORKDIR /app
 
 # Kestrel nghe HTTP 8080 trong mạng nội bộ compose; TLS (nếu có) do proxy phía trước lo.
